@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Telegram Drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f6f9; --surface:#ffffff; --surface2:#eef3f7; --surface3:#e6eef5;
+  --ink:#0f1c2e; --muted:#6b7d90; --line:#dde6ee; --line2:#cbd8e4;
+  --blue:#229ed9; --blue2:#1b8ac0; --blue-soft:#e1f3fc; --teal:#0fb5a8; --amber:#f59e0b; --red:#ef4444; --green:#16a34a; --violet:#7c6cf0;
+  --radius:18px; --shadow:0 8px 30px rgba(15,40,70,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1621; --surface:#17212b; --surface2:#1e2c3a; --surface3:#243447; --ink:#e8eef4; --muted:#8a9eb3; --line:#26394e; --line2:#324a64; --blue-soft:#163447; --shadow:0 8px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box} html,body{margin:0} body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role="button"],select,input{font:inherit} button{min-height:40px;cursor:pointer}
+a{color:var(--blue2);text-decoration:none}
+.mono{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.02em}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:1px solid var(--line);padding:18px 14px 20px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow:auto}
+@media(max-width:900px){.sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}}
+.brand-mini{display:flex;align-items:center;gap:10px;padding:2px 6px}
+.brand-icon{width:38px;height:38px;border-radius:11px;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:19px;flex-shrink:0}
+.brand-mini b{font-size:15px;line-height:1} .brand-mini span{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:3px}
+.backend-pill{margin-left:auto;background:#e6f7f0;color:#0a7a4a;border:1px solid #bfe9d4;font-size:11px;font-weight:700;padding:5px 8px;border-radius:999px;white-space:nowrap}
+@media(prefers-color-scheme:dark){.backend-pill{background:#123528;color:#5ee0a8;border-color:#1d4d38}}
+.upload-btn{width:100%;background:var(--blue);color:#fff;border:none;border-radius:13px;padding:13px 14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(34,158,217,.28)}
+.upload-btn:active{transform:scale(.99)}
+.nav-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:0 8px;margin-bottom:6px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;padding:10px 10px;border-radius:11px;color:var(--ink);font-weight:600;font-size:14px}
+.nav button.active{background:var(--blue-soft);color:var(--blue2)} .nav button span.count{margin-left:auto;font-size:12px;background:var(--surface2);padding:2px 7px;border-radius:999px;color:var(--muted)}
+.nav button.active span.count{background:#fff;color:var(--blue2)}
+.folder-tree button{padding-left:14px;font-size:13.5px} .folder-tree .sub{padding-left:28px;color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 10px;font-size:12px;font-weight:700;min-height:36px}
+.chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.storage-card{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.storage-card h4{margin:0 0 4px;font-size:13px} .storage-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.bar{height:8px;background:var(--surface3);border-radius:999px;overflow:hidden;margin:10px 0 8px}.bar i{display:block;height:100%;width:24%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:999px}
+.quota-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-top:1px dashed var(--line2)} .quota-row:first-of-type{border-top:none}
+.sync-soon{border:1.5px dashed var(--line2);border-radius:16px;padding:13px;background:transparent}
+.sync-soon b{font-size:13px} .sync-soon p{font-size:12px;color:var(--muted);line-height:1.55;margin:6px 0 0}
+.badge-soon{font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:#fff3d6;color:#92400e;padding:3px 7px;border-radius:999px;font-weight:800;vertical-align:2px;margin-left:6px}
+@media(prefers-color-scheme:dark){.badge-soon{background:#3a2d0a;color:#fbbf24}}
+
+/* MAIN */
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%, transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:0 12px;box-shadow:var(--shadow)}
+.search input{flex:1;border:none;outline:none;background:transparent;height:44px;color:var(--ink);font-size:14px}
+.search-modes{display:flex;gap:6px;width:100%;order:3}
+.search-modes button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:700;min-height:36px}
+.search-modes button.on{background:var(--ink);color:var(--surface)}
+.icon-btn{width:42px;height:42px;border-radius:11px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:17px;color:var(--ink)}
+.icon-btn.on{background:var(--ink);color:var(--surface)}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#229ed9,#7c6cf0);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.content{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media(max-width:1180px){.content{grid-template-columns:1fr}}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hero h1{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.15} .hero p{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.6;max-width:620px}
+.hero-stats{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
+.stat{background:var(--surface2);border-radius:14px;padding:10px 13px;min-width:96px}.stat b{display:block;font-size:17px}.stat span{font-size:11px;color:var(--muted);font-weight:700}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:700;margin:18px 2px 10px;flex-wrap:wrap}.crumbs b{color:var(--ink)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}.section-head h2{margin:0;font-size:15px}.section-head span{font-size:12px;color:var(--muted);font-weight:700}
+.folder-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.folder-grid{grid-template-columns:repeat(2,1fr)}}
+.folder-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;width:100%}
+.folder-card:hover{border-color:var(--blue)} .folder-card .fi{font-size:26px} .folder-card b{display:block;margin-top:8px;font-size:13.5px} .folder-card span{font-size:12px;color:var(--muted)}
+.alert-dupe{background:#fff8e6;border:1px solid #fde68a;border-radius:16px;padding:13px 14px;display:flex;gap:12px;align-items:flex-start;margin-top:16px}
+@media(prefers-color-scheme:dark){.alert-dupe{background:#2a2110;border-color:#5c4a12}}
+.alert-dupe p{margin:2px 0 0;font-size:13px;line-height:1.55;color:var(--muted)} .alert-dupe b{color:var(--ink);font-size:13.5px}
+.alert-dupe button{margin-left:auto;white-space:nowrap;border:1px solid var(--line2);background:var(--surface);border-radius:10px;padding:8px 11px;font-weight:700;font-size:12px}
+
+/* FILE TABLE / GRID */
+.table-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.table-head,.file-row{display:grid;grid-template-columns:minmax(240px,1.6fr) .7fr .6fr .7fr 44px;gap:10px;align-items:center;padding:11px 14px}
+.table-head{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;background:var(--surface2);border-bottom:1px solid var(--line)}
+.file-row{border-bottom:1px solid var(--line);cursor:pointer;background:var(--surface);width:100%;text-align:left;border-left:none;border-right:none;border-top:none}
+.file-row:last-child{border-bottom:none} .file-row:hover{background:var(--surface2)} .file-row.selected{background:var(--blue-soft)}
+.file-main{display:flex;align-items:center;gap:11px;min-width:0}
+.file-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.file-main b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .file-main span{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-meta{font-size:12.5px;color:var(--muted);font-weight:600}
+.star-btn{background:transparent;border:none;font-size:18px;color:#cbd5e1;padding:6px;min-height:36px;min-width:36px}.star-btn.on{color:var(--amber)}
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:1px}
+.grid-view{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:600px){.grid-view{grid-template-columns:repeat(2,1fr)} .table-head{display:none} .file-row{grid-template-columns:minmax(0,1fr) 44px} .file-meta{display:none}}
+.grid-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left}.grid-card .file-ic{width:48px;height:48px;font-size:22px;margin-bottom:10px}.grid-card b{font-size:13px;display:block;line-height:1.35}.grid-card span{font-size:12px;color:var(--muted)}
+.hidden{display:none !important}
+
+/* DETAIL PANEL */
+.detail{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:sticky;top:86px}
+@media(max-width:1180px){.detail{position:static}}
+.preview{height:170px;background:linear-gradient(145deg,#dbeeff,#eef6ff 55%,#e6fbf7);display:grid;place-items:center;position:relative;padding:18px;text-align:center}
+@media(prefers-color-scheme:dark){.preview{background:linear-gradient(145deg,#163447,#17212b 60%,#12332e)}}
+.preview .big{font-size:52px}.preview p{margin:8px 0 0;font-size:12px;color:var(--muted);font-weight:700;max-width:240px;line-height:1.5}
+.detail-body{padding:16px}
+.detail-body h3{margin:0;font-size:15px;line-height:1.4}.detail-body .sub{color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.5}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.action-grid button{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:10px;font-weight:700;font-size:13px}
+.action-grid button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:8px 0;border-top:1px solid var(--line)} .kv span{color:var(--muted);font-weight:600}.kv b{text-align:right;font-weight:700}
+.share-box{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.share-box h4{margin:0 0 8px;font-size:13px}
+.share-box label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:7px 0;min-height:36px}
+.share-box select{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:9px;margin-top:4px;min-height:40px}
+.link-row{display:flex;gap:6px;margin-top:10px}.link-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--surface);color:var(--muted);font-size:12px}.link-row button{background:var(--ink);color:var(--surface);border:none;border-radius:9px;padding:0 13px;font-weight:700}
+.versions{margin-top:14px}.versions h4{font-size:13px;margin:0 0 8px}
+.version{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px}.version b{font-size:12.5px}.version span{color:var(--muted);display:block;margin-top:2px;line-height:1.45}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);margin-top:5px;flex-shrink:0}
+.activity{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.activity h3{margin:0 0 10px;font-size:14px}
+.act{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}.act:first-of-type{border-top:none}.act span{color:var(--muted);font-size:12px;display:block}
+.act-av{width:30px;height:30px;border-radius:50%;background:var(--blue-soft);display:grid;place-items:center;font-size:13px;flex-shrink:0}
+.arch{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.arch h2{margin:0 0 6px;font-size:16px}.arch>p{color:var(--muted);font-size:13px;line-height:1.65;margin:0}
+.arch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}@media(max-width:700px){.arch-grid{grid-template-columns:1fr}}
+.arch-card{background:var(--surface2);border-radius:14px;padding:13px}.arch-card b{font-size:13px}.arch-card p{font-size:12.5px;color:var(--muted);line-height:1.6;margin:6px 0 0}
+.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:12px;font-weight:700}.flow span{background:var(--blue-soft);color:var(--blue2);padding:7px 10px;border-radius:999px}.flow i{color:var(--muted);font-style:normal}
+table.spec{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}table.spec th,table.spec td{border-top:1px solid var(--line);padding:8px 6px;text-align:left}table.spec th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);background:var(--ink);color:var(--surface);padding:11px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:50;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1}
+dialog{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:18px;padding:20px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:rgba(10,20,35,.45)}dialog h3{margin:0 0 8px}dialog p{color:var(--muted);font-size:13px;line-height:1.6}dialog input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--surface);color:var(--ink)}dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}dialog .row button{border-radius:10px;padding:10px 14px;font-weight:700;border:1px solid var(--line);background:var(--surface)}dialog .row button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:700px){.mic-btn{display:none !important}.search{min-width:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand-mini"><div class="brand-icon">✈</div><div><b>Telegram Drive</b><span>Private channel storage</span></div><span class="backend-pill">● Muse backend</span></div>
+    <label class="upload-btn" for="fileInput">＋ &nbsp;New upload</label>
+    <input id="fileInput" type="file" multiple class="hidden">
+    <div>
+      <div class="nav-label">Drive</div>
+      <nav class="nav" id="mainNav">
+        <button class="active" data-view="drive">▦ &nbsp;My Drive <span class="count" id="driveCount">10</span></button>
+        <button data-view="recent">◷ &nbsp;Recent <span class="count">7</span></button>
+        <button data-view="starred">★ &nbsp;Starred <span class="count" id="starCount">5</span></button>
+        <button data-view="shared">👥 &nbsp;Shared with me</button>
+        <button data-view="trash">🗑 &nbsp;Trash <span class="count" id="trashCount">2</span></button>
+      </nav>
+    </div>
+    <div>
+      <div class="nav-label">Folders</div>
+      <nav class="nav folder-tree" id="folderNav">
+        <button class="active" data-folder="all">📁 All files</button>
+        <button data-folder="mcj">📁 MCJ — BRUR</button>
+        <button class="sub" data-folder="3101">↳ MCJ 3101 · Dev Communication</button>
+        <button class="sub" data-folder="3105">↳ MCJ 3105 · Research</button>
+        <button class="sub" data-folder="3106">↳ MCJ 3106 · Political Process</button>
+        <button class="sub" data-folder="3107">↳ MCJ 3107 · Social Media</button>
+        <button data-folder="photos">📁 Photos &amp; Khata Notes</button>
+        <button data-folder="audio">📁 Class Recordings</button>
+        <button data-folder="personal">📁 Personal</button>
+      </nav>
+    </div>
+    <div>
+      <div class="nav-label">Auto categories</div>
+      <div class="chips" id="catChips">
+        <button class="chip on" data-cat="all">All types</button>
+        <button class="chip" data-cat="PDF">📕 PDF</button>
+        <button class="chip" data-cat="Image">🖼 Images</button>
+        <button class="chip" data-cat="Audio">🎙 Audio</button>
+        <button class="chip" data-cat="Video">🎬 Video</button>
+        <button class="chip" data-cat="Doc">📄 Docs</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);line-height:1.55;margin:8px 4px 0">Muse auto-tags by course, type &amp; OCR text — e.g. a khata photo goes to Photos + its MCJ course.</p>
+    </div>
+    <div class="storage-card">
+      <h4>Storage — Telegram channel</h4>
+      <p>Files live as messages in your private channel. Muse keeps only the index: name, folder, <span class="mono">file_id</span>, versions &amp; shares.</p>
+      <div class="bar"><i style="width:2%"></i></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>74.4 MB of 100 GB pool · &lt;1% used</span><span style="color:var(--muted)">No R2 bill</span></div>
+      <div style="margin-top:10px">
+        <div class="quota-row"><span>Your plan (personal)</span><b>Telegram storage</b></div>
+        <div class="quota-row"><span>Spec pool reference</span><b>100 GB pool</b></div>
+        <div class="quota-row"><span>Bot limits</span><b>↑ 50 MB · ↓ 20 MB*</b></div>
+      </div>
+      <p style="margin-top:8px">*Larger files are split into chunks by the backend and rejoined on download — you still see one file.</p>
+    </div>
+    <div class="sync-soon"><b>PC &amp; Android sync <span class="badge-soon">Later</span></b><p>Not in this version. Autobackup needs a separate Android APK — a Mini App can't sync in the background when Telegram is closed. Manual upload only for now.</p></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="search"><span>🔍</span><input id="searchInput" placeholder="Search files, OCR text, or ask semantically — “anthrax lecture notes”"><button class="icon-btn mic-btn" style="border:none;box-shadow:none;width:36px;height:36px;flex-shrink:0" onclick="toast('Voice search — say a file name')">🎙</button></div>
+      <button class="icon-btn on" id="gridBtn" title="Grid view">▦</button>
+      <button class="icon-btn" id="listBtn" title="List view">☰</button>
+      <button class="icon-btn" onclick="openShare()" title="Share">↗</button>
+      <div class="avatar">RA</div>
+      <div class="search-modes" id="searchModes">
+        <button class="on" data-mode="name">Filename</button>
+        <button data-mode="ocr">Full-text / OCR</button>
+        <button data-mode="semantic">✦ Semantic AI</button>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted);align-self:center;font-weight:600" id="modeHint">Matches file &amp; folder names</span>
+      </div>
+    </div>
+
+    <div class="content">
+      <div>
+        <section class="hero">
+          <div><h1>Your files, stored in Telegram.<br>Organised by Muse.</h1><p>Send any file to the bot — it forwards it to your private channel and Muse indexes it here. Browse, preview, share and restore from this Mini App. No autobackup in this version.</p></div>
+          <div class="hero-stats"><div class="stat"><b id="statFiles">10</b><span>FILES</span></div><div class="stat"><b>7</b><span>FOLDERS</span></div><div class="stat"><b>1</b><span>DUPLICATE</span></div><div class="stat"><b style="color:var(--green)">Online</b><span>BACKEND</span></div></div>
+        </section>
+
+        <section style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px" aria-label="Storage quota">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px"><b>Storage quota — 74.4 MB used of 100 GB reference pool</b><span style="color:var(--muted);font-weight:700">&lt;1% used · 99.9 GB free · Telegram channel storage, no per-GB bill</span></div>
+          <div class="bar" style="margin-bottom:4px"><i style="width:2%"></i></div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:600"><span>📕 PDFs 27.5 MB</span><span>🎙 Audio 41.8 MB</span><span>🖼 Images 4.8 MB</span><span>📄 Docs 0.3 MB</span><span style="color:var(--green)">● Healthy — well under quota</span></div>
+        </section>
+
+        <div class="crumbs">My Drive <span>›</span> <span id="crumbFolder">All files</span> <span>›</span> <b id="crumbView">All files</b></div>
+
+        <div class="section-head"><h2>Folders</h2><span>Tap to open · subfolders included</span></div>
+        <div class="folder-grid">
+          <button class="folder-card" data-open="mcj"><span class="fi">📁</span><b>MCJ — BRUR</b><span>4 subfolders · 3101–3107</span></button>
+          <button class="folder-card" data-open="photos"><span class="fi">🖼️</span><b>Photos &amp; Khata Notes</b><span>OCR indexed</span></button>
+          <button class="folder-card" data-open="audio"><span class="fi">🎙️</span><b>Class Recordings</b><span>Transcribed</span></button>
+          <button class="folder-card" data-open="personal"><span class="fi">🔒</span><b>Personal</b><span>Private folder</span></button>
+        </div>
+
+        <div class="alert-dupe" id="dupeAlert"><span style="font-size:20px">⧉</span><div><b>Duplicate detection — 1 duplicate found (8.4 MB)</b><p>Same hash stored more than once via bot forwards. Keeping one copy in Telegram and pointing all index entries to it frees the clutter — the file itself is never deleted without you.</p></div><button onclick="toast('Duplicates reviewed — 1 copy kept, entries merged')">Review</button><button onclick="document.getElementById('dupeAlert').classList.add('hidden')">Dismiss</button></div>
+
+        <div class="section-head"><h2 id="fileListTitle">Files</h2><span id="resultCount"></span></div>
+
+        <div class="table-card" id="listView">
+          <div class="table-head"><span>Name</span><span>Modified</span><span>Size</span><span>Owner / Access</span><span></span></div>
+          <div id="fileRows"></div>
+          <div class="empty hidden" id="emptyState">No files match. Try another folder, category or search.</div>
+        </div>
+        <div class="grid-view hidden" id="gridView"></div>
+
+        <section class="arch">
+          <h2>How this Drive works — from your spec</h2>
+          <p>Telegram is the storage, not just an access point. The bot is the door, this Mini App is the file manager, and Muse is the backend — index, chunking for big files, OCR, search and sharing rules.</p>
+          <div class="flow"><span>📤 You send file to Bot</span><i>→</i><span>✈ Bot forwards to private channel</span><i>→</i><span>🧠 Muse indexes file_id + metadata</span><i>→</i><span>▦ Mini App shows it here</span></div>
+          <div class="arch-grid">
+            <div class="arch-card"><b>✈ Telegram Bot</b><p>Quick uploads, downloads, notifications &amp; commands like /today. Upload 50 MB, download 20 MB per file — backend chunks anything larger.</p></div>
+            <div class="arch-card"><b>▦ Mini App (this UI)</b><p>Full manager: folders, rename / move / copy / delete, trash &amp; restore, starred, recent, previews, versions and sharing.</p></div>
+            <div class="arch-card"><b>🧠 Muse backend</b><p>Keeps the index (Postgres-style tables, kept as a file index here): files, folders, versions, shares, permissions, trash &amp; activity. Verifies Telegram <span class="mono">initData</span> — never trusts a user ID from the frontend alone.</p></div>
+          </div>
+          <table class="spec"><tr><th>Layer in your spec</th><th>This personal version</th><th>Status</th></tr>
+          <tr><td>Object storage (R2)</td><td>Private Telegram channel</td><td><b>Replaced</b></td></tr>
+          <tr><td>Metadata DB (PostgreSQL)</td><td>Muse index — files / folders / shares / versions</td><td>Active</td></tr>
+          <tr><td>OCR · thumbnails · indexing workers</td><td>Muse + vision OCR (Bangla print ~96.6% hybrid; handwriting needs cloud OCR)</td><td>Active</td></tr>
+          <tr><td>Desktop (Rust + Tauri) &amp; Android (Kotlin) sync</td><td>Separate APK / client</td><td><b>Later — not built</b></td></tr>
+          <tr><td>Sharing, quotas, trash, versions</td><td>In this UI</td><td>Active</td></tr></table>
+        </section>
+      </div>
+
+      <!-- DETAIL -->
+      <div>
+        <aside class="detail" id="detailPanel">
+          <div class="preview"><div><div class="big" id="pvIcon">📕</div><p id="pvHint">PDF preview · Page 1 of 24 · OCR text indexed for search</p></div></div>
+          <div class="detail-body">
+            <h3 id="dName">MCJ 3106 — NN Slides (Full).pdf</h3>
+            <div class="sub" id="dSub">MCJ — BRUR › MCJ 3106 · Political Process and Institutions · Teacher: Niamun Nahar</div>
+            <div class="action-grid">
+              <button class="primary" onclick="toast('Download started — backend fetches chunks from Telegram and rejoins them')">⬇ Download</button>
+              <button onclick="openShare()">↗ Share</button>
+              <button onclick="openRename()">✎ Rename</button>
+              <button onclick="toast('Move — pick a folder in the sidebar')">⇄ Move</button>
+              <button onclick="toast('Copy added to the same folder')">⧉ Copy</button>
+              <button onclick="moveSelectedToTrash()" style="color:var(--red)">🗑 Delete</button>
+            </div>
+            <div class="kv"><span>Stored in</span><b>Private Telegram channel</b></div>
+            <div class="kv"><span>Telegram file_id</span><b class="mono" id="dFid">BAADBQAD…x7kQ</b></div>
+            <div class="kv"><span>Size</span><b id="dSize">8.4 MB</b></div>
+            <div class="kv"><span>Modified</span><b id="dDate">8 Dec 2026</b></div>
+            <div class="kv"><span>Category (auto)</span><b id="dCat">PDF · Course slides</b></div>
+            <div class="kv"><span>Checksum</span><b class="mono">a82f…9c41</b></div>
+
+            <div class="share-box" id="shareBox">
+              <h4>Sharing</h4>
+              <label><input type="radio" name="vis" checked onchange="setLinkMode(false)"> Private — only added people</label>
+              <label><input type="radio" name="vis" onchange="setLinkMode(true)"> Public link — anyone with the link</label>
+              <p id="privateNote" style="font-size:12px;color:var(--muted);line-height:1.55;margin:4px 0 0">No share link exists for this file. Switch to “Public link” to create one — expiry, password and permission then apply to that link.</p>
+              <div id="linkControls" class="hidden">
+              <label style="justify-content:space-between">Password-protected link <input type="checkbox" id="pwToggle" onchange="toast(this.checked?'Password protection on':'Password protection off')"></label>
+              <label style="display:block;font-weight:600">Link expires<select id="expSel"><option>Never</option><option>24 hours</option><option selected>7 days</option><option>30 days</option></select></label>
+              <label style="display:block;font-weight:600">Permission<select><option>Viewer — read only</option><option>Editor — can edit / upload</option><option>Link-only viewer</option></select></label>
+              <div class="link-row"><input readonly value="t.me/TitenusDriveBot?file=3106-nn" id="shareLink"><button onclick="copyLink()">Copy</button></div>
+              </div>
+              <p style="font-size:11.5px;color:var(--muted);line-height:1.55;margin:8px 0 0">Every open still checks permission in the backend — a file ID alone never grants access.</p>
+            </div>
+
+            <div class="versions"><h4>Version history</h4>
+              <div class="version"><span class="dot"></span><div><b>v3 · Current — 8 Dec 2026, 9:41 PM</b><span>Re-uploaded via bot · NN added pages 19–24</span></div></div>
+              <div class="version"><span class="dot" style="background:var(--line2)"></span><div><b>v2 — 2 Dec 2026</b><span>18 pages · <a href="#" onclick="toast('v2 restored as a copy');return false">Restore as copy</a></span></div></div>
+              <div class="version"><span class="dot" style="background:var(--line2)"></span><div><b>v1 — 28 Nov 2026</b><span>First upload from Telegram group</span></div></div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="activity">
+          <h3>Recent activity</h3>
+          <div class="act"><div class="act-av">📥</div><div><b>You</b> uploaded <b>MCJ 3101 — Anthrax class note.jpg</b><span>Today · auto-filed under MCJ 3101 · OCR done</span></div></div>
+          <div class="act"><div class="act-av">🎙</div><div><b>Bot</b> received a 44-min recording<span>Yesterday · MCJ 3107 · transcript queued</span></div></div>
+          <div class="act"><div class="act-av">↗</div><div><b>You</b> shared <b>Research Proposal — Final.docx</b><span>7 Dec · public link · expires in 7 days</span></div></div>
+          <div class="act"><div class="act-av">⧉</div><div><b>System</b> flagged a duplicate<span>6 Dec · MCJ 3106 slides stored twice</span></div></div>
+          <div class="act"><div class="act-av">🗑</div><div><b>You</b> moved 1 file to Trash<span>5 Dec · restorable for 30 days</span></div></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<dialog id="renameDlg"><h3>Rename file</h3><p>Renaming only changes the index — the Telegram message and file stay exactly as they are.</p><input id="renameInput" value="MCJ 3106 — NN Slides (Full).pdf"><div class="row"><button onclick="document.getElementById('renameDlg').close()">Cancel</button><button class="primary" onclick="applyRename()">Save name</button></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+var FILES=[
+ {id:1,name:"MCJ 3106 — NN Slides (Full).pdf",folder:"3106",cat:"PDF",size:"8.4 MB",date:"8 Dec 2026",icon:"📕",bg:"#fee2e2",star:true,recent:true,access:"Only you",hint:"PDF preview · Page 1 of 24 · OCR text indexed",sub:"MCJ — BRUR › MCJ 3106 · Political Process · Niamun Nahar",fid:"BAADBQAD…x7kQ"},
+ {id:2,name:"MCJ 3101 — Anthrax class note.jpg",folder:"3101",cat:"Image",size:"2.1 MB",date:"8 Dec 2026",icon:"🖼️",bg:"#dbeafe",star:false,recent:true,access:"Only you",hint:"Khata photo · Bangla + English OCR done · filed under Health Communication",sub:"MCJ — BRUR › MCJ 3101 · Development Communication · MH Sir",fid:"AgACAgUAA…m21P"},
+ {id:3,name:"MCJ 3107 — SR Class Recording (44 min).mp3",folder:"3107",cat:"Audio",size:"41.8 MB",date:"7 Dec 2026",icon:"🎙️",bg:"#fef3c7",star:true,recent:true,access:"Only you",hint:"Audio preview · transcript available · sections 7.2–7.3 flagged",sub:"MCJ — BRUR › MCJ 3107 · Social Media Usage · Sahibur Rahman",fid:"CQACAgUAA…p09D"},
+ {id:4,name:"Research Proposal — Final (Part 1 + 2).docx",folder:"3105",cat:"Doc",size:"312 KB",date:"7 Dec 2026",icon:"📄",bg:"#e0e7ff",star:true,recent:true,access:"Link · Viewer",shared:true,hint:"Doc preview · 11 pages · shared link expires in 7 days",sub:"MCJ — BRUR › MCJ 3105 · Communication Research · Beauty Mondol",fid:"BQACAgUAA…t44K"},
+ {id:5,name:"MCJ 3102 — Printing & Publishing Notes.pdf",folder:"mcj",cat:"PDF",size:"5.6 MB",date:"5 Dec 2026",icon:"📕",bg:"#fee2e2",star:false,recent:false,access:"Only you",hint:"PDF preview · 16 pages",sub:"MCJ — BRUR › MCJ 3102 · Dr. Md. Nazrul Islam",fid:"BAADBQAD…a18R"},
+ {id:6,name:"MCJ 3103 — Editing Class Photo.jpg",folder:"photos",cat:"Image",size:"1.8 MB",date:"4 Dec 2026",icon:"🖼️",bg:"#dbeafe",star:false,recent:true,access:"Only you",hint:"Photo · whiteboard OCR extracted",sub:"Photos & Khata Notes › MCJ 3103 · Tabiur Rahman Prodhan",fid:"AgACAgUAA…w72L"},
+ {id:7,name:"Semester Routine — MCJ 3.1.png",folder:"personal",cat:"Image",size:"890 KB",date:"30 Nov 2026",icon:"🗓️",bg:"#dcfce7",star:true,recent:false,access:"Only you",hint:"Image preview · 13 classes / week detected",sub:"Personal › Routine",fid:"AgACAgUAA…q55N"},
+ {id:8,name:"MCJ 3106 — NN Slides (Full).pdf",folder:"3106",cat:"PDF",size:"8.4 MB",date:"2 Dec 2026",icon:"📕",bg:"#fee2e2",star:false,recent:false,access:"Only you",dupe:true,hint:"Duplicate — same hash as v3 (a82f…9c41)",sub:"MCJ — BRUR › MCJ 3106 · duplicate copy",fid:"BAADBQAD…x7kQ"},
+ {id:9,name:"Class 9 Math — Ovi session plan.pdf",folder:"personal",cat:"PDF",size:"1.2 MB",date:"8 Dec 2026",icon:"📕",bg:"#fee2e2",star:false,recent:true,access:"Only you",hint:"PDF preview · 6 pages",sub:"Personal › Tuition",fid:"BAADBQAD…d90S"},
+ {id:10,name:"MCJ 3105 — BM Slides, Research Proposal.pdf",folder:"3105",cat:"PDF",size:"3.9 MB",date:"1 Dec 2026",icon:"📕",bg:"#fee2e2",star:true,recent:true,access:"Only you",hint:"PDF preview · 11 steps of a proposal highlighted",sub:"MCJ — BRUR › MCJ 3105 · Beauty Mondol",fid:"BAADBQAD…h63F"},
+ {id:11,name:"Old Notice Screenshot.jpg",folder:"trash",cat:"Image",size:"640 KB",date:"20 Nov 2026",icon:"🖼️",bg:"#e5e7eb",star:false,recent:false,access:"Trash · 24 days left",trash:true,hint:"In Trash — restore or delete forever",sub:"Trash",fid:"AgACAgUAA…z11B"},
+ {id:12,name:"Draft — Untitled Notes.docx",folder:"trash",cat:"Doc",size:"48 KB",date:"18 Nov 2026",icon:"📄",bg:"#e5e7eb",star:false,recent:false,access:"Trash · 22 days left",trash:true,hint:"In Trash — restore or delete forever",sub:"Trash",fid:"BQACAgUAA…y08C"}
+];
+var state={view:"drive",folder:"all",cat:"all",mode:"name",grid:false,selected:1,query:""};
+var toastTimer;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2600)}
+function filtered(){
+ return FILES.filter(function(f){
+  if(state.view==="trash") { if(!f.trash) return false; }
+  else if(f.trash) return false;
+  if(state.view==="starred"&&!f.star) return false;
+  if(state.view==="recent"&&!f.recent) return false;
+  if(state.view==="shared"&&!f.shared) return false;
+  if(state.folder!=="all"){ if(state.folder==="mcj"){ if(!["mcj","3101","3105","3106","3107"].includes(f.folder)) return false; } else if(f.folder!==state.folder) return false; }
+  if(state.cat!=="all"&&f.cat!==state.cat) return false;
+  if(state.query){ var q=state.query.toLowerCase(); var hay=(f.name+" "+f.sub+" "+f.hint+" "+f.cat).toLowerCase(); if(!hay.includes(q)) return false; }
+  return true;
+ });
+}
+function render(){
+ var list=filtered();
+ document.getElementById('resultCount').textContent=list.length+" file"+(list.length===1?"":"s")+(state.query?" · "+(state.mode==="ocr"?"OCR / full-text":state.mode==="semantic"?"semantic":"filename")+" search":"");
+ document.getElementById('emptyState').classList.toggle('hidden',list.length>0);
+ var rows=document.getElementById('fileRows'); rows.innerHTML="";
+ var grid=document.getElementById('gridView'); grid.innerHTML="";
+ list.forEach(function(f){
+  var r=document.createElement('button'); r.className='file-row'+(f.id===state.selected?' selected':'');
+  r.innerHTML='<span class="file-main"><span class="file-ic" style="background:'+f.bg+'">'+f.icon+'</span><span style="min-width:0"><b>'+esc(f.name)+(f.dupe?'<span class="tag">DUPLICATE</span>':'')+'</b><span>'+esc(f.sub)+'</span></span></span><span class="file-meta">'+esc(f.date)+'</span><span class="file-meta">'+esc(f.size)+'</span><span class="file-meta">'+esc(f.access)+'</span><span><span class="star-btn '+(f.star?'on':'')+'" data-star="'+f.id+'">★</span></span>';
+  r.addEventListener('click',function(e){ if(e.target.dataset&&e.target.dataset.star){toggleStar(f.id);return;} selectFile(f.id); });
+  rows.appendChild(r);
+  var g=document.createElement('button'); g.className='grid-card'; g.innerHTML='<span class="file-ic" style="background:'+f.bg+'">'+f.icon+'</span><b>'+esc(f.name)+'</b><span>'+esc(f.size)+' · '+esc(f.date)+'</span>';
+  g.addEventListener('click',function(){selectFile(f.id)}); grid.appendChild(g);
+ });
+ document.getElementById('listView').classList.toggle('hidden',state.grid);
+ document.getElementById('gridView').classList.toggle('hidden',!state.grid);
+ document.getElementById('starCount').textContent=FILES.filter(function(f){return f.star&&!f.trash}).length;
+ document.getElementById('trashCount').textContent=FILES.filter(function(f){return f.trash}).length;
+ var activeCount=FILES.filter(function(f){return !f.trash}).length; document.getElementById('statFiles').textContent=activeCount; var dc=document.getElementById('driveCount'); if(dc) dc.textContent=activeCount;
+}
+function selectFile(id){ state.selected=id; var f=FILES.find(function(x){return x.id===id}); if(!f) return;
+ document.getElementById('dName').textContent=f.name; document.getElementById('dSub').textContent=f.sub;
+ document.getElementById('pvIcon').textContent=f.icon; document.getElementById('pvHint').textContent=f.hint;
+ document.getElementById('dSize').textContent=f.size; document.getElementById('dDate').textContent=f.date;
+ document.getElementById('dCat').textContent=f.cat+" · "+(f.folder.startsWith("31")?"Course file":"Auto-categorised");
+ document.getElementById('dFid').textContent=f.fid; render();
+ if(window.innerWidth<=1180) document.getElementById('detailPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function toggleStar(id){ var f=FILES.find(function(x){return x.id===id}); f.star=!f.star; toast(f.star?'Starred':'Removed from Starred'); render(); }
+function moveSelectedToTrash(){ var f=FILES.find(function(x){return x.id===state.selected}); if(!f) return; if(f.trash){ FILES=FILES.filter(function(x){return x.id!==f.id}); toast('Deleted forever'); } else { f.trash=true; f.access='Trash · 30 days left'; toast('Moved to Trash — restorable for 30 days'); } render(); }
+function openRename(){ var f=FILES.find(function(x){return x.id===state.selected}); document.getElementById('renameInput').value=f?f.name:''; document.getElementById('renameDlg').showModal(); }
+function applyRename(){ var v=document.getElementById('renameInput').value.trim(); if(v){ var f=FILES.find(function(x){return x.id===state.selected}); if(f) f.name=v; document.getElementById('dName').textContent=v; } document.getElementById('renameDlg').close(); toast('Renamed in the index'); render(); }
+function openShare(){ document.getElementById('shareBox').scrollIntoView({behavior:'smooth',block:'center'}); toast('Sharing settings — in the preview panel'); }
+function copyLink(){ var i=document.getElementById('shareLink'); i.select(); try{navigator.clipboard.writeText(i.value)}catch(e){} toast('Share link copied'); }
+function setLinkMode(isPublic){ document.getElementById('linkControls').classList.toggle('hidden',!isPublic); document.getElementById('privateNote').classList.toggle('hidden',isPublic); toast(isPublic?'Public link created — controls below now apply to it':'Private — link removed, only added people can open this file'); }
+
+document.getElementById('mainNav').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; this.querySelectorAll('button').forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); state.view=b.dataset.view; document.getElementById('crumbView').textContent=b.textContent.trim().replace(/\d+$/,'').trim(); document.getElementById('fileListTitle').textContent=state.view==='trash'?'Trash — restore or delete forever':state.view==='starred'?'Starred files':state.view==='recent'?'Recent files':'Files'; render(); });
+document.getElementById('folderNav').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; this.querySelectorAll('button').forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); state.folder=b.dataset.folder; document.getElementById('crumbFolder').textContent=b.textContent.replace('📁','').replace('↳','').trim(); render(); });
+document.querySelectorAll('[data-open]').forEach(function(b){ b.addEventListener('click',function(){ state.folder=b.dataset.open; document.querySelectorAll('#folderNav button').forEach(function(x){x.classList.toggle('active',x.dataset.folder===state.folder)}); render(); toast('Folder opened'); }); });
+document.getElementById('catChips').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; this.querySelectorAll('button').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); state.cat=b.dataset.cat; render(); });
+document.getElementById('searchInput').addEventListener('input',function(){ state.query=this.value; render(); });
+document.getElementById('searchModes').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; this.querySelectorAll('button').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); state.mode=b.dataset.mode; document.getElementById('modeHint').textContent=state.mode==='ocr'?'Searches inside PDFs, photos (OCR) & transcripts':state.mode==='semantic'?'AI finds meaning — “anthrax lecture” finds the class note':'Matches file & folder names'; render(); });
+document.getElementById('gridBtn').addEventListener('click',function(){ state.grid=true; this.classList.add('on'); document.getElementById('listBtn').classList.remove('on'); render(); });
+document.getElementById('listBtn').addEventListener('click',function(){ state.grid=false; this.classList.add('on'); document.getElementById('gridBtn').classList.remove('on'); render(); });
+document.getElementById('fileInput').addEventListener('change',function(){ if(!this.files.length) return; for(var i=0;i<this.files.length;i++){ var file=this.files[i]; FILES.unshift({id:Date.now()+i,name:file.name,folder:state.folder==='all'?'personal':state.folder,cat:file.type.includes('pdf')?'PDF':file.type.startsWith('image')?'Image':file.type.startsWith('audio')?'Audio':'Doc',size:(file.size>1048576?(file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(file.size/1024))+' KB'),date:'Today',icon:file.type.includes('pdf')?'📕':file.type.startsWith('image')?'🖼️':'📄',bg:'#dbeafe',star:false,recent:true,access:'Only you',hint:'Just added via upload · backend will forward it to your Telegram channel & index it',sub:'Uploaded just now',fid:'NEW…'+Math.floor(Math.random()*900+100)}); } toast(this.files.length+' file(s) added — in the real flow the bot stores them in Telegram'); this.value=''; render(); });
+render();
+</script>
+</body>
+</html>
