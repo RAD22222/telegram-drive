@@ -688,9 +688,17 @@ $('#bulkStar').onclick = ()=>{ items.forEach(x=>{ if(selected.has(x.id)) x.starr
 $('#bulkTrash').onclick = ()=>{ items.forEach(x=>{ if(selected.has(x.id)) x.trashed=true; }); toast('Moved to Trash'); exitSelect(); };
 document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if($('#modalRoot').firstChild) goBack(); else if(selected.size) exitSelect(); else closeMenus(); } });
 
-/* skeleton, then real render */
+/* skeleton, then load the real channel index (files.json) */
 content.innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(6)}</div>`;
-setTimeout(()=>{ render(); syncBackButton(); }, 420);
+function fmtSize(b){ if(!b) return ''; if(b>=1048576) return (b/1048576).toFixed(1)+' MB'; return Math.max(1,Math.round(b/1024))+' KB'; }
+function fmtDate(ts){ try{ return new Date(ts*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'Asia/Dhaka'}); }catch(e){ return ''; } }
+fetch('files.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
+  if(data && data.files && data.files.length){
+    items = data.files.map(f=>({id:1000+(f.message_id||0), name:f.name, type:f.type||'pdf', size:fmtSize(f.size), mod:fmtDate(f.date), folder:'Telegram Channel', starred:false, trashed:false, desc:'Stored in your private Telegram channel.'}));
+    folders = ['Telegram Channel'];
+    setTimeout(()=>toast('Telegram storage connected — your real files'), 500);
+  }
+}).catch(()=>{}).finally(()=>{ render(); syncBackButton(); });
 </script>
 </body>
 </html>
